@@ -32,7 +32,7 @@ if record.error is not None:
 
 ![Pizza Agent dashboard; row 2 shows tool errors per tool, LLM 429s and tool error rate](../screenshots/02-dashboard.png)
 
-In this capture every tool call succeeded: 0 tool errors, 0 `429`s and a 0% tool error rate. To see this row light up, run the agent with a wrong `QUICKPIZZA_TOKEN` (QuickPizza answers `401`). The error rate query:
+In this capture one run used a wrong `QUICKPIZZA_TOKEN` (QuickPizza answers `401`): `recommend_pizza` failed 3 times, so 3 of the 8 tool calls failed (**38%** tool error rate). No `429` happened. Yet every run "succeeded" from the outside: the CLI exited normally each time. The error rate query:
 
 ```promql
 sum(max_over_time(pizza_agent_tool_calls_total{outcome="error"}[$__range]))
@@ -55,7 +55,7 @@ Open one: the red `execute_tool recommend_pizza` span has `error.type=QuickPizza
    - bash: `QUICKPIZZA_TOKEN=short uv run pizza-agent "Vegetarian pizza"`
    - PowerShell: `$env:QUICKPIZZA_TOKEN="short"; uv run pizza-agent "Vegetarian pizza"; Remove-Item Env:QUICKPIZZA_TOKEN`
 
-   What did the agent answer? How many `execute_tool` spans does the trace have, and why does it stop there? (Hint: `MAX_ITERATIONS` in `agent.py`.)
+   What did the agent answer? How many `execute_tool` spans does the trace have, and who decided to stop: the LLM giving up, or the `MAX_ITERATIONS` limit in `agent.py`? (Hint: in the capture above the LLM gave up after 3 failed calls; a stubborn model would hit the limit, and `invoke_agent` would get `pizza_agent.max_iterations_reached=true`.)
 2. Did the CLI exit with an error? What does that tell you about watching only exit codes or HTTP status?
 3. Bonus: find a trace with a `429`. How long did the agent wait before the retry succeeded?
 

@@ -26,16 +26,16 @@ The only setting involved is in [`src/pizza_agent/telemetry.py`](../src/pizza_ag
 
 **One call (trace):** open any agent trace as in [Lesson 1](01-first-trace.md) and click a `chat` span.
 
-![chat span with gen_ai.usage.input_tokens 869 and gen_ai.usage.output_tokens 174](../screenshots/01-agent-trace.png)
+![chat span with gen_ai.usage.input_tokens 864 and gen_ai.usage.output_tokens 99](../screenshots/01-agent-trace.png)
 
-This second `chat` call read **869** tokens and wrote **174**: the model re-read the whole conversation to write a short answer.
+This second `chat` call read **864** tokens and wrote **99**: the model re-read the whole conversation to write a short answer.
 
 **Many calls (dashboard):** Menu (☰) → **Dashboards** → **Pizza Agent — observability** → row **3 · Cost**.
 
 ![Pizza Agent dashboard; row 3 shows tokens per minute and tokens per LLM call](../screenshots/02-dashboard.png)
 
 - **Tokens per minute (input vs output)** — input (green) climbs far above output (yellow). Careful: each point is the sum of every process's token *total* seen in that minute. For one-shot `uv run pizza-agent` runs that is the tokens of the runs in that minute; for a long-running process like `generate_traffic.py` it is its running total, so the line only grows. It is not a true per-minute rate (see "Why `max_over_time`" in [Lesson 2](02-latency.md)).
-- **Tokens per LLM call** — ~796 input vs ~150 output on average.
+- **Tokens per LLM call** — ~751 input vs ~155 output on average.
 - **Cost** — a text panel: R$ 0 today, but the panels next to it are what you would pay.
 
 The "per LLM call" query divides the histogram's total by its count:

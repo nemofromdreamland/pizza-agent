@@ -42,9 +42,9 @@ A detail that matters: the model sometimes writes names with special characters 
 
 **Dashboard:** Menu (☰) → **Dashboards** → **Pizza Agent — observability** → row **5 · Quality**.
 
-![Pizza Agent dashboard; row 5 shows an 88% pass rate, and calories and faithfulness failures](../screenshots/02-dashboard.png)
+![Pizza Agent dashboard; row 5 shows a 71% pass rate, and calories and faithfulness failures](../screenshots/02-dashboard.png)
 
-In this capture **88%** of checks passed. `calories` failed when someone asked for "max 10 kcal per slice": QuickPizza could not satisfy it but still returned a pizza with **200 OK**. `faithfulness` failed too: the final answer did not name the pizza the API returned. (We cannot read what the LLM wrote instead: message content is not stored.) Nothing in rows 1–3 shows these failures.
+In this capture **71%** of checks passed (5 of 7). `toppings` and `excluded` show no bar because no run asked for those restrictions. `calories` failed when someone asked for "max 10 kcal per slice": QuickPizza could not satisfy it but still returned a pizza with **200 OK**. `faithfulness` failed too: the final answer did not name the pizza the API returned. (We cannot read what the LLM wrote instead: message content is not stored.) Nothing in rows 1–3 shows these failures.
 
 **Find the "wrong answer with status 200" traces:** Menu → **Explore** → **Tempo** → **TraceQL**:
 

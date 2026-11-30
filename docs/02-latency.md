@@ -42,8 +42,8 @@ In **Prometheus** (the metrics store) names become `snake_case` with suffixes: `
 
 ![Pizza Agent dashboard; row 1 shows p95 chat and p95 per tool](../screenshots/02-dashboard.png)
 
-- **p95 chat (LLM call)** — around 1.5–2.5 s here. The LLM is the slow step.
-- **p95 per tool** — `recommend_pizza` ~200–250 ms (one spike near 1 s), `rate_pizza` ~100 ms. Tools are fast.
+- **p95 chat (LLM call)** — between ~1.2 s and ~2.3 s here. The LLM is the slow step.
+- **p95 per tool** — `recommend_pizza` between ~200 ms and ~850 ms. With only a handful of runs, one slow call moves the p95 a lot: percentiles need many samples to be stable.
 
 **Explore the query yourself:** Menu → **Explore** → data source **Prometheus** → switch the editor to **Code** and paste:
 
