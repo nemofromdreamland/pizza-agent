@@ -1,0 +1,21 @@
+# Secrets: API keys and tokens live only here. Never commit (FR-12).
+.env
+.env.*
+!.env.example
+
+# Python virtual environment and caches (created by uv / pytest)
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Editors and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,27 @@
+# Two published images, no repository cloned (SPEC 5.1).
+services:
+  # Observability backend: OTel Collector + Tempo (traces) + Prometheus (metrics)
+  # + Loki (logs) + Grafana UI, all in one container.
+  lgtm:
+    # Pinned (NFR-09). Digest checked in T20: sha256:79dbbe04d810...2541e
+    image: grafana/otel-lgtm:0.41.2
+    ports:
+      - "3000:3000"   # Grafana UI (admin/admin)
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP (used by the agent)
+    volumes:
+      # Auto-provision the Pizza Agent dashboard (T21). Paths validated inside
+      # otel-lgtm 0.41.2: Grafana reads *.yaml from conf/provisioning/dashboards.
+      - ./grafana/provisioning/dashboards/pizza-agent.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/pizza-agent.yaml:ro
+      - ./dashboards:/otel-lgtm/pizza-agent-dashboards:ro
+  # Target app: the pizza recommendation API the agent will call.
+  quickpizza:
+    # Pinned (NFR-09). Digest checked in T20: sha256:43c33138705e...70244
+    image: ghcr.io/grafana/quickpizza-local:0.15.32
+    ports:
+      - "3333:3333"
+    environment:
+      QUICKPIZZA_OTLP_ENDPOINT: http://lgtm:4318
+      # Continue the caller's trace from its traceparent header (T10).
+      QUICKPIZZA_TRUST_CLIENT_TRACEID: "true"
+    depends_on: [lgtm]

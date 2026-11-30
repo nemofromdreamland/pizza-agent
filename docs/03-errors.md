@@ -1,0 +1,62 @@
+# Lesson 3 — Errors: failing tools and rate limits
+
+> **Signal:** Errors. Classic service: 5xx and exceptions. LLM/agent system: **+ failing tool calls**; wrong answer with status 200 (that one is [Lesson 5](05-quality.md)).
+
+## The concept in plain language
+
+In a classic service an error usually crashes the request: you see a 500 and an exception. An agent is different. When a tool fails, the agent **does not crash**: it sends the error back to the LLM, which may retry, try another tool, or apologize. The user may get a polite answer and never know that three tool calls failed underneath. Errors become **quiet**, so you have to count them on purpose.
+
+There is also a new kind of error: **rate limits**. LLM providers limit requests and tokens per minute. Groq's free plan answers `429 Too Many Requests` when you go over, and a good client waits and retries.
+
+## How the code implements it
+
+**Tool errors** — in [`src/pizza_agent/agent.py`](../src/pizza_agent/agent.py) the tool error is returned to the LLM instead of raised, so we mark the span **by hand** and count it:
+
+```python
+outcome = "ok" if record.error is None else "error"
+self.tool_calls.add(1, {"gen_ai.tool.name": name, "outcome": outcome})
+if record.error is not None:
+    span.set_attribute("error.type", record.error_type or "ToolError")  # e.g. QuickPizzaError
+    span.set_status(Status(StatusCode.ERROR, record.error))
+```
+
+`pizza_agent.tool.calls` is a **counter** (a metric that only goes up). `error.type` is the semantic-convention attribute for "what kind of error".
+
+**429 retries** — `_chat()` catches `openai.RateLimitError`, counts it in `pizza_agent.llm.rate_limited`, waits (honoring Groq's `retry-after` header, else 1 s, 2 s, 4 s) and tries again. The OpenAI client is built with `max_retries=0`, so the SDK does not retry silently: every attempt is its own `chat` span, and the failed ones are red in the trace.
+
+**Starting counters at 0** — the agent calls `.add(0, ...)` for every tool × outcome when it starts. Prometheus' `increase()` needs a "before" value; a series first seen at 3 would count as +0 and the first errors would vanish from the dashboard.
+
+## Where to see it in Grafana
+
+**Dashboard:** Menu (☰) → **Dashboards** → **Pizza Agent — observability** → row **2 · Errors**.
+
+![Pizza Agent dashboard; row 2 shows tool errors per tool, LLM 429s and tool error rate](../screenshots/02-dashboard.png)
+
+In this capture: 12 `recommend_pizza` errors (the "invalid token" scenario: QuickPizza answers `401`), one `429` from a burst, and a 35% tool error rate. The error rate query:
+
+```promql
+sum(increase(pizza_agent_tool_calls_total{outcome="error"}[$__range]))
+  / sum(increase(pizza_agent_tool_calls_total[$__range]))
+```
+
+`$__range` is a Grafana variable: "the time range selected at the top of the dashboard".
+
+**Find the failing traces:** Menu → **Explore** → **Tempo** → **TraceQL**:
+
+```traceql
+{resource.service.name="pizza-agent" && name=~"execute_tool.*" && status=error}
+```
+
+Open one: the red `execute_tool recommend_pizza` span has `error.type=QuickPizzaError`, and below it the `POST` span shows the HTTP status code `401` in its attributes. For rate limits, search `{span.error.type =~ ".*RateLimitError.*"}`. (The instrumentor stores the class as text, e.g. `<class 'openai.RateLimitError'>`, hence the regex.)
+
+## Exercise
+
+1. Run the agent with a wrong QuickPizza token, without editing `.env`:
+   - bash: `QUICKPIZZA_TOKEN=short uv run pizza-agent "Vegetarian pizza"`
+   - PowerShell: `$env:QUICKPIZZA_TOKEN="short"; uv run pizza-agent "Vegetarian pizza"; Remove-Item Env:QUICKPIZZA_TOKEN`
+
+   What did the agent answer? How many `execute_tool` spans does the trace have, and why does it stop there? (Hint: `MAX_ITERATIONS` in `agent.py`.)
+2. Did the CLI exit with an error? What does that tell you about watching only exit codes or HTTP status?
+3. Bonus: find a trace with a `429`. How long did the agent wait before the retry succeeded?
+
+Previous: [Lesson 2](02-latency.md) · Next: [Lesson 4 — Cost](04-cost.md)

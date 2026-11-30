@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 100 100" role="img" aria-label="Spanzo, the pizza-agent mascot">
+  <title>Spanzo</title>
+  <!-- Spanzo: a matte orange lizard-ball with three rounded head spikes and one tooth. Light from the top left. -->
+  <defs>
+    <radialGradient id="sp-b" cx=".36" cy=".3" r=".8">
+      <stop offset="0" stop-color="#FFE7A3"/>
+      <stop offset=".45" stop-color="#FFA947"/>
+      <stop offset="1" stop-color="#C2501A"/>
+    </radialGradient>
+    <radialGradient id="sp-r" cx=".5" cy="1.05" r=".55">
+      <stop offset="0" stop-color="#FFD25A" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#FFD25A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sp-s">
+      <stop offset="0" stop-color="#000" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="50" cy="94" rx="26" ry="4.5" fill="url(#sp-s)"/>
+  <g stroke-linejoin="round">
+    <path d="M43.3 26.8 L50.8 13.0 L54.7 26.4 Z" fill="#F28A33" stroke="#F28A33" stroke-width="5"/>
+    <path d="M61.2 28.2 L73.5 22.4 L70.1 33.7 Z" fill="#DE7429" stroke="#DE7429" stroke-width="5"/>
+    <path d="M74.3 38.4 L84.7 40.5 L78.5 46.7 Z" fill="#C9622A" stroke="#C9622A" stroke-width="5"/>
+  </g>
+  <circle cx="50" cy="56" r="33" fill="url(#sp-b)"/>
+  <circle cx="50" cy="56" r="33" fill="url(#sp-r)"/>
+  <rect x="37" y="45" width="7" height="15" rx="3.5" fill="#2A1408"/>
+  <rect x="56" y="45" width="7" height="15" rx="3.5" fill="#2A1408"/>
+  <path d="M43 68 Q50 72 57 68" fill="none" stroke="#2A1408" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M51.6 69.8 L54.8 69.1 L53.6 72.6 Z" fill="#FFFDF5" stroke="#FFFDF5" stroke-width=".8" stroke-linejoin="round"/>
+</svg>

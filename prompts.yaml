@@ -1,0 +1,51 @@
+# Traffic generator scenarios (SPEC section 6, FR-07). Prompts in English.
+#
+# Each scenario:
+#   name     - shown in the script output
+#   prompts  - requests sent to the agent, cycled in order
+#   expect   - the signal it should produce (documentation only)
+#   token    - optional: "invalid" runs with a wrong QuickPizza token
+#   burst    - optional: true = only runs with --burst, all prompts at once (429s)
+
+scenarios:
+  - name: happy_path
+    expect: full trace, eval pass
+    prompts:
+      - Vegetarian pizza, max 600 kcal per slice
+      - A pizza without pepperoni, at most 4 toppings
+      - Vegetarian pizza with at least 3 toppings, no mushrooms
+
+  - name: with_rating
+    expect: execute_tool rate_pizza
+    prompts:
+      - Recommend a vegetarian pizza and give it 5 stars
+      - Pick a pizza under 700 kcal per slice and rate it 4 stars
+
+  - name: impossible_restriction
+    expect: tool error or eval fail
+    prompts:
+      - A pizza with max 10 kcal per slice
+      - Vegetarian pizza with at least 15 toppings
+
+  - name: invalid_token
+    expect: execute_tool with error.type (401)
+    token: invalid
+    prompts:
+      - Vegetarian pizza, max 600 kcal per slice
+
+  - name: ambiguous
+    expect: more loop iterations
+    prompts:
+      - Surprise me
+      - What toppings do you have? Then pick something nice with them
+
+  - name: rate_limit
+    expect: 429 + retries visible in the trace
+    burst: true
+    prompts:
+      - Vegetarian pizza
+      - A pizza with no cheese
+      - Surprise me
+      - A pizza under 500 kcal per slice
+      - Pizza with at most 2 toppings
+      - Recommend a pizza and rate it 3 stars

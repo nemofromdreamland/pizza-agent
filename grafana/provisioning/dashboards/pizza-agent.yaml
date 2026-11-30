@@ -1,0 +1,17 @@
+# Grafana dashboard provisioning (T21 / NFR-09).
+# Grafana reads this file at startup and loads every dashboard JSON found in
+# `path`, so a learner never imports the dashboard by hand.
+apiVersion: 1
+
+providers:
+  - name: "Pizza Agent"
+    type: file
+    folder: ""                 # General folder
+    disableDeletion: true      # the file is the source of truth
+    allowUiUpdates: true       # you can tweak panels in the UI to experiment,
+                               # but a restart reloads the JSON from disk
+    updateIntervalSeconds: 30  # pick up edits to the JSON without a restart
+    options:
+      # Where docker-compose.yaml mounts the repo's dashboards/ folder.
+      path: /otel-lgtm/pizza-agent-dashboards
+      foldersFromFilesStructure: false

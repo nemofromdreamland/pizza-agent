@@ -1,0 +1,64 @@
+{
+    "pizza": {
+        "id": 8,
+        "name": "An Early Fungi e Olive",
+        "dough": {
+            "ID": 3,
+            "name": "Stuffed",
+            "caloriesPerSlice": 300
+        },
+        "ingredients": [
+            {
+                "ID": 21,
+                "name": "Roasted red peppers",
+                "caloriesPerSlice": 50,
+                "vegetarian": true
+            },
+            {
+                "ID": 14,
+                "name": "Extra cheese",
+                "caloriesPerSlice": 100,
+                "vegetarian": true
+            },
+            {
+                "ID": 1,
+                "name": "Extra virgin olive oil",
+                "caloriesPerSlice": 50,
+                "vegetarian": true
+            },
+            {
+                "ID": 5,
+                "name": "Roma tomatoes",
+                "caloriesPerSlice": 50,
+                "vegetarian": true
+            },
+            {
+                "ID": 7,
+                "name": "Mozzarella di bufala",
+                "caloriesPerSlice": 150,
+                "vegetarian": true
+            },
+            {
+                "ID": 20,
+                "name": "Jalapenos",
+                "caloriesPerSlice": 50,
+                "vegetarian": true
+            },
+            {
+                "ID": 24,
+                "name": "Ricotta cheese",
+                "caloriesPerSlice": 100,
+                "vegetarian": true
+            },
+            {
+                "ID": 19,
+                "name": "Garlic",
+                "caloriesPerSlice": 25,
+                "vegetarian": true
+            }
+        ],
+        "tool": "Scissors"
+    },
+    "calories": 575,
+    "vegetarian": true
+}
