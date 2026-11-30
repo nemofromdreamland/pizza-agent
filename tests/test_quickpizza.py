@@ -72,3 +72,19 @@ def test_json_error_message_is_extracted(client):
     with pytest.raises(QuickPizzaError) as exc:
         client.rate_pizza(pizza_id=8, stars=9)
     assert exc.value.status == 400 and "between 1 and 5" in exc.value.message
+
+
+@respx.mock
+def test_connection_error_becomes_quickpizza_error(client):
+    respx.post(f"{BASE}/api/pizza").mock(side_effect=httpx.ConnectError("refused"))
+    with pytest.raises(QuickPizzaError) as exc:
+        client.recommend_pizza()
+    assert exc.value.status == 0 and "ConnectError" in exc.value.message
+
+
+@respx.mock
+def test_non_dict_json_error_body(client):
+    respx.post(f"{BASE}/api/pizza").mock(return_value=httpx.Response(500, json=["boom"]))
+    with pytest.raises(QuickPizzaError) as exc:
+        client.recommend_pizza()
+    assert exc.value.status == 500 and "boom" in exc.value.message

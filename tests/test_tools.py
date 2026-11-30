@@ -79,6 +79,7 @@ def test_run_list_ingredients(client):
         ("rate_pizza", "[1, 2]", "JSON object"),
         ("rate_pizza", '{"pizza_id": 8}', "bad arguments"),
         ("rate_pizza", '{"pizza_id": 8, "stars": 9}', "1 to 5"),
+        ("rate_pizza", '{"pizza_id": 8, "stars": true}', "1 to 5"),
         ("list_ingredients", '{"type": "pineapple"}', "type must be one of"),
     ],
 )

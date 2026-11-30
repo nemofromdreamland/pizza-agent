@@ -292,3 +292,37 @@ def test_counters_start_at_zero(pizza, meter_reader):
              for p in data["pizza_agent.tool.calls"] if p.value == 0}
     assert ("rate_pizza", "error") in zeros and len(zeros) == 6
     assert len(data["pizza_agent.evaluation"]) == 10
+
+
+@respx.mock
+def test_no_evaluation_when_max_iterations_reached(pizza, spans):
+    """A loop that never ends has no real answer: no fake faithfulness failure (T27)."""
+    exporter, tracer = spans
+    respx.post(f"{BASE}/api/pizza").mock(return_value=httpx.Response(200, json=PIZZA))
+    llm = FakeLLM([call("recommend_pizza", {"maxNumberOfToppings": 4})] * MAX_ITERATIONS)
+
+    result = PizzaAgent(llm, "m", pizza, sleep=lambda s: None, tracer=tracer).run("loop")
+
+    assert result.finished is False and result.evaluations == []
+    agent = next(s for s in exporter.get_finished_spans() if s.name.startswith("invoke_agent"))
+    assert agent.attributes["pizza_agent.max_iterations_reached"] is True
+    assert not [e for e in agent.events if e.name == "gen_ai.evaluation.result"]
+
+
+def test_system_prompt_explains_toppings_vs_base():
+    """Without this the LLM counted dough/tomato/cheese as toppings and looped (T27)."""
+    from pizza_agent.agent import SYSTEM_PROMPT
+
+    assert "toppings are only the rest" in SYSTEM_PROMPT
+    assert "accept the pizza it returns" in SYSTEM_PROMPT
+
+
+@respx.mock
+def test_quickpizza_down_is_sent_back_to_llm(pizza):
+    respx.post(f"{BASE}/api/pizza").mock(side_effect=httpx.ConnectError("refused"))
+    llm = FakeLLM([call("recommend_pizza", {}), text("QuickPizza is unavailable.")])
+
+    result = make_agent(llm, pizza, []).run("pizza")
+
+    assert result.tool_calls[0].error_type == "QuickPizzaError"
+    assert "ConnectError" in llm.requests[1][-1]["content"]

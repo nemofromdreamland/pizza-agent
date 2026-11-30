@@ -33,3 +33,33 @@ def test_other_spans_are_untouched():
     plain, other = exporter.get_finished_spans()
     assert "gen_ai.provider.name" not in plain.attributes
     assert other.attributes["gen_ai.provider.name"] == "anthropic"
+
+
+def test_failed_chat_span_has_string_error_type(caplog):
+    """openai-v2 passes the exception class as error.type; our shim turns it into text (T27)."""
+    import httpx
+    import openai
+    from opentelemetry.instrumentation.openai_v2 import OpenAIInstrumentor
+
+    from pizza_agent.telemetry import fix_genai_error_type
+
+    exporter = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    fix_genai_error_type()
+    instrumentor = OpenAIInstrumentor()
+    instrumentor.instrument(tracer_provider=provider)
+    try:
+        transport = httpx.MockTransport(lambda req: httpx.Response(429, json={"error": {"message": "slow down"}}))
+        llm = openai.OpenAI(api_key="test", base_url="http://llm.test/v1", max_retries=0,
+                            http_client=httpx.Client(transport=transport))
+        try:
+            llm.chat.completions.create(model="m", messages=[{"role": "user", "content": "hi"}])
+        except openai.RateLimitError:
+            pass
+    finally:
+        instrumentor.uninstrument()
+
+    [span] = exporter.get_finished_spans()
+    assert span.attributes["error.type"] == "openai.RateLimitError"
+    assert "Invalid type" not in caplog.text

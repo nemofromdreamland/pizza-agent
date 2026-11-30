@@ -56,6 +56,33 @@ class ProviderNameSpanProcessor(SpanProcessor):
             span.set_attribute(PROVIDER_ATTR, self.provider)
 
 
+def fix_genai_error_type() -> None:
+    """Make `error.type` on failed `chat` spans a string, as the semconv requires (T27).
+
+    openai-v2 2.4b0 builds `Error(type=type(error))`, passing the exception CLASS,
+    but opentelemetry-util-genai stores `error.type` as-is and expects a string.
+    The SDK then warns "Invalid type <class 'type'>" and saves the text
+    "<class 'openai.RateLimitError'>". No released version fixes this (checked
+    util-genai up to 1.3b0), so we convert the class to its fully qualified name
+    (module.Class, like the `exception.type` of the exception event) just before
+    the attributes are written. Remove this once upstream is fixed.
+    """
+    from opentelemetry.util.genai._invocation import GenAIInvocation
+
+    original = GenAIInvocation._apply_error_attributes
+    if getattr(original, "_pizza_agent_fix", False):  # already patched
+        return
+
+    def _apply_error_attributes(self, error):
+        if isinstance(error.type, type):
+            cls = error.type
+            error.type = cls.__qualname__ if cls.__module__ == "builtins" else f"{cls.__module__}.{cls.__qualname__}"
+        return original(self, error)
+
+    _apply_error_attributes._pizza_agent_fix = True
+    GenAIInvocation._apply_error_attributes = _apply_error_attributes
+
+
 def setup_telemetry() -> None:
     # Resource = "who is sending this data". Resource.create() reads
     # OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES, so in Grafana every span,
@@ -88,6 +115,7 @@ def setup_telemetry() -> None:
     #  - every LLM call becomes a `chat <model>` span (+ token/duration metrics),
     #  - every httpx request (QuickPizza) becomes a `POST`/`GET` CLIENT span
     #    and carries a `traceparent` header (context propagation, T10).
+    fix_genai_error_type()
     OpenAIInstrumentor().instrument()
     HTTPXClientInstrumentor().instrument()
 

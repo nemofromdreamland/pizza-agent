@@ -63,12 +63,18 @@ class QuickPizzaClient:
         self._http.close()
 
     def _request(self, method: str, path: str, **kwargs: Any) -> Any:
-        resp = self._http.request(method, path, **kwargs)
+        try:
+            resp = self._http.request(method, path, **kwargs)
+        except httpx.HTTPError as exc:
+            # Server down or timeout: no HTTP answer at all, so status 0. Raising
+            # QuickPizzaError lets the agent tell the LLM instead of crashing the CLI.
+            raise QuickPizzaError(0, f"request failed: {type(exc).__name__}") from exc
         if resp.is_error:
             # QuickPizza returns {"error": "..."} or plain text; keep whichever exists.
             try:
-                message = resp.json().get("error", resp.text)
+                body = resp.json()
             except ValueError:
-                message = resp.text
-            raise QuickPizzaError(resp.status_code, message.strip())
+                body = None
+            message = body.get("error", resp.text) if isinstance(body, dict) else resp.text
+            raise QuickPizzaError(resp.status_code, str(message).strip())
         return resp.json()

@@ -20,7 +20,7 @@ Evaluations range from simple code checks to "LLM-as-judge". This project uses t
 | `calories` | calories per slice ≤ `maxCaloriesPerSlice` | a calorie limit was asked |
 | `toppings` | topping count is between min and max | a topping limit was asked |
 | `excluded` | no excluded ingredient is present | exclusions were asked |
-| `faithfulness` | the final answer names the pizza the API returned | always |
+| `faithfulness` | the final answer names the pizza the API returned | always (unless the agent hit `MAX_ITERATIONS`: then there is no real answer to judge, and `invoke_agent` gets `pizza_agent.max_iterations_reached=true` instead) |
 
 [`src/pizza_agent/agent.py`](../src/pizza_agent/agent.py) records each result twice:
 

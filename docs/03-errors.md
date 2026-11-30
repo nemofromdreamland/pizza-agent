@@ -47,7 +47,7 @@ sum(increase(pizza_agent_tool_calls_total{outcome="error"}[$__range]))
 {resource.service.name="pizza-agent" && name=~"execute_tool.*" && status=error}
 ```
 
-Open one: the red `execute_tool recommend_pizza` span has `error.type=QuickPizzaError`, and below it the `POST` span shows the HTTP status code `401` in its attributes. For rate limits, search `{span.error.type =~ ".*RateLimitError.*"}`. (The instrumentor stores the class as text, e.g. `<class 'openai.RateLimitError'>`, hence the regex.)
+Open one: the red `execute_tool recommend_pizza` span has `error.type=QuickPizzaError`, and below it the `POST` span shows the HTTP status code `401` in its attributes. For rate limits, search `{span.error.type = "openai.RateLimitError"}`: on a failed `chat` span, `error.type` is the fully qualified exception name, as the GenAI semantic conventions ask. (The openai-v2 instrumentor has a bug that would store `<class 'openai.RateLimitError'>`; `fix_genai_error_type()` in `telemetry.py` corrects it.)
 
 ## Exercise
 

@@ -94,7 +94,8 @@ def recommend_pizza(client: QuickPizzaClient, **restrictions: Any) -> dict:
 
 def rate_pizza(client: QuickPizzaClient, pizza_id: int, stars: int) -> dict:
     # The schema says 1-5, but LLMs sometimes ignore schemas; check again here.
-    if not isinstance(stars, int) or not 1 <= stars <= 5:
+    # bool is a subclass of int in Python, so `true` would pass as 1 without the first test.
+    if isinstance(stars, bool) or not isinstance(stars, int) or not 1 <= stars <= 5:
         raise ToolError("stars must be an integer from 1 to 5")
     return client.rate_pizza(pizza_id=pizza_id, stars=stars)
 

@@ -38,6 +38,9 @@ PROVIDER_NAME = "groq"  # the instrumentor says "openai" (it sees the OpenAI SDK
 SYSTEM_PROMPT = (
     "You are pizza-agent, a helpful pizza assistant backed by the QuickPizza API. "
     "To recommend a pizza, call recommend_pizza with ONLY the restrictions the user asked for. "
+    "QuickPizza already applies the restrictions, so accept the pizza it returns; call "
+    "recommend_pizza again only if the tool returned an error. Its `ingredients` list also "
+    "holds the base (dough, tomato, mozzarella, olive oil): toppings are only the rest. "
     "Never invent a pizza: use the exact name the tool returned. "
     "Answer briefly with the pizza name, its main ingredients, calories per slice, "
     "and why it fits the request. Rate a pizza only if the user asks you to."
@@ -61,6 +64,7 @@ class AgentResult:
     iterations: int
     tool_calls: list[ToolCallRecord] = field(default_factory=list)
     evaluations: list[CheckResult] = field(default_factory=list)
+    finished: bool = True  # False = stopped by MAX_ITERATIONS, no real answer
 
 
 class PizzaAgent:
@@ -150,6 +154,11 @@ class PizzaAgent:
         )
         if last is None:  # nothing was recommended, nothing to judge
             return []
+        if not result.finished:
+            # The answer is our "Sorry..." text, not the LLM's: judging it would log a
+            # fake `faithfulness` failure (hallucination) for what is really a loop.
+            span.set_attribute("pizza_agent.max_iterations_reached", True)
+            return []
         checks = evaluate(last.arguments, last.result, result.answer, self._topping_names(last.arguments))
         for check in checks:
             span.add_event("gen_ai.evaluation.result", {
@@ -205,7 +214,8 @@ class PizzaAgent:
                 messages.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(content)})
 
         return AgentResult(
-            f"Sorry, I could not finish within {MAX_ITERATIONS} steps.", MAX_ITERATIONS, records
+            f"Sorry, I could not finish within {MAX_ITERATIONS} steps.", MAX_ITERATIONS, records,
+            finished=False,
         )
 
     def _execute_tool(self, name: str, arguments: str, call_id: str = "") -> ToolCallRecord:
