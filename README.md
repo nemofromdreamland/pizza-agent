@@ -54,7 +54,7 @@ You need [Docker](https://docs.docker.com/get-docker/) (with Compose), [uv](http
 **1. Clone**
 
 ```bash
-git clone <this-repo-url> pizza-agent
+git clone https://github.com/nemofromdreamland/pizza-agent.git
 cd pizza-agent
 ```
 
