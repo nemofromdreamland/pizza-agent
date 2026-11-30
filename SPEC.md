@@ -115,7 +115,7 @@ This project implements **every row of that table** in a small, reproducible exa
 - [x] The dashboard shows per-step latency, failing tool calls, input/output tokens, and evaluation pass rate.
 - [x] At least one "wrong answer with status 200" case is caught by the evaluator.
 - [x] Both images in section 7.2 exist in `screenshots/` and contain no keys or tokens.
-- [ ] A fresh clone + `.env` + `docker compose up` shows the dashboard without manual import (NFR-09).
+- [x] A fresh clone + `.env` + `docker compose up` shows the dashboard without manual import (NFR-09).
 - [x] Every lesson in `docs/` exists and is linked from the README (FR-10, FR-11).
 - [x] No secret in the git history (`.env` never committed) before the first push (FR-12).
 
@@ -387,7 +387,7 @@ Guidelines: Grafana dark theme, browser at 1600×900 or similar, zoom so text is
 - [x] **T23** Write the lessons in `docs/` (FR-10), one per signal, reusing/adding screenshots.
 - [x] **T24** Write `README.md` and `LICENSE` (MIT). *(FR-11, FR-12)*
 - [x] **T25** Security checklist: `.env` never in history (`git log --all -- .env` empty), secret scan of tracked files and images, `.env.example` has no values. *(FR-12)*
-- [ ] **T26** With the user's go-ahead, create the public GitHub repository with `gh` and push. *(FR-12)*
+- [x] **T26** With the user's go-ahead, create the public GitHub repository with `gh` and push. *(FR-12)*
 
 ### Future lessons (to implement after the first release)
 - [ ] **B01** Expose the tools as an MCP server and observe MCP client/server spans.
@@ -456,6 +456,7 @@ Guidelines: Grafana dark theme, browser at 1600×900 or similar, zoom so text is
 | 2026-11-30 | Spanzo tweak (T22, user feedback): tooth ~40% smaller; spikes became a dinosaur ridge of 7 spikes placed along the body outline (from the forehead, over the head, down the back), shrinking and darkening toward the back, tips leaning backward; each spike has a lit face and a shaded face for a 3D look | Spikes computed from angle/height on the circle, so the ridge follows the body exactly |
 | 2026-11-30 | Spanzo final (T22, user feedback): only 3 spikes on the head/back, rounded (thick round stroke in the fill color), one flat color each, darker toward the back; no two-face shading. Open T24 items settled with Claude's recommendation (user delegated): clone URL stays `<this-repo-url>` until T26; LICENSE holder stays `nemofromdreamland`; no new screenshots for now (lessons work with the two images; per-row crops are a possible later improvement); code fences labeled (`text`, `traceql`) while the HTML in the README stays (needed for `<picture>`) | User request |
 | 2026-11-30 | Security checklist passed (T25): `git check-ignore` confirms `.env`, `.venv/`, `__pycache__/`, `.pytest_cache/`; `git add --dry-run .` = 42 files, none ignored-by-intent; every `.env` value compared byte-wise (UTF-8 and UTF-16) against those files incl. PNGs without printing values: `GROQ_API_KEY` and `QUICKPIZZA_TOKEN` not found, only public values (`GROQ_MODEL`, `GROQ_BASE_URL`, `QUICKPIZZA_URL`, `OTEL_*`) appear; generic scans (`gsk_`, `api_key=`, `token=`, `sk-`, `ghp_`, bearer, e-mail) only hit empty assignments, env reads and fake test tokens; both screenshots reviewed visually (only trace/span/instance IDs, model names, metrics); Spanzo SVGs have no text/metadata; `.env.example` secrets empty. First local commit made, no remote; `git log --all -- .env` empty | FR-12 |
+| 2026-11-30 | Published (T26, user-approved name and description): public repo `nemofromdreamland/pizza-agent` created with `gh repo create --public`, README clone URL replaced, pushed `main`. Criterion "fresh clone shows dashboard" validated: fresh `git clone` in a temp folder + copied `.env`, original stack `docker compose down`, clone `docker compose up -d` → `GET /api/dashboards/uid/pizza-agent` = "Pizza Agent — observability", 17 panels, `provisionedExternalId=pizza-agent.json`, mounts from the clone folder; then clone stack down and original back up. GitHub rendering checked via the rendered README HTML (`gh api .../readme`, html media type): `<picture>` keeps the dark `<source>` + light `<img>` fallback, both screenshots and 5 lesson links present; all 45 relative links/images in README and lessons resolve in `origin/main`; all external links return 200 | FR-11, FR-12, NFR-09. Light/dark switch itself not eyeballed in a browser (checked through the rendered HTML) |
 
 ---
 
