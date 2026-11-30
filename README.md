@@ -6,8 +6,7 @@
 </p>
 
 <h1 align="center">pizza-agent</h1>
-<p align="center"><b>First steps in AI observability with Grafana</b><br>
-Meet Spanzo, the lizard who reads every span.</p>
+<p align="center"><b>First steps in AI observability with Grafana</b></p>
 
 A tiny Python AI agent that recommends pizzas, instrumented with **OpenTelemetry** and watched in a local **Grafana**. It asks an LLM what to do, calls the [QuickPizza](https://github.com/grafana/quickpizza) API as a tool, and sends traces and metrics that follow the **OpenTelemetry GenAI semantic conventions**. Everything runs on your machine with one `docker compose up`, and it costs **zero**: the LLM is Groq's free plan. If you write Python but have never touched OpenTelemetry or Grafana, this repo is for you: five short lessons, one per signal, each with "click here in Grafana" steps and an exercise.
 
