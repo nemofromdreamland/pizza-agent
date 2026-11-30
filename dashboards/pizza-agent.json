@@ -291,7 +291,7 @@
     {
       "type": "timeseries",
       "title": "Tokens per minute (input vs output)",
-      "description": "gen_ai.client.token.usage (instrumentor)",
+      "description": "gen_ai.client.token.usage (instrumentor). Sum of each process's token total seen in that minute: for one-shot CLI runs that is the tokens of the runs in that minute; for a long-running process (generate_traffic.py) it is its running total, not a per-minute rate.",
       "id": 9,
       "datasource": {
         "type": "prometheus",
@@ -457,7 +457,7 @@
     {
       "type": "stat",
       "title": "Evaluation pass rate (all checks)",
-      "description": "Every request returned 200 OK; this is how many answers were actually right",
+      "description": "Share of evaluator checks that passed: the request can succeed (200 OK) and the answer still be wrong",
       "id": 15,
       "datasource": {
         "type": "prometheus",

@@ -109,9 +109,9 @@ class PizzaAgent:
             "pizza_agent.llm.rate_limited", unit="{response}", description="HTTP 429 responses from the LLM"
         )
         self.rate_limited.add(0)
-        # Start every known series at 0. Prometheus' increase()/rate() need a
-        # "before" sample: a series first seen at 3 counts as +0, so the first
-        # calls would vanish from the dashboard.
+        # Start every known series at 0, so the dashboard shows "0 errors"
+        # instead of "No data" before the first error. (It also helps
+        # increase()/rate(), which count a series first seen at 3 as +0.)
         for tool in (t["function"]["name"] for t in TOOL_SCHEMAS):
             for outcome in ("ok", "error"):
                 self.tool_calls.add(0, {"gen_ai.tool.name": tool, "outcome": outcome})

@@ -44,7 +44,7 @@ A detail that matters: the model sometimes writes names with special characters 
 
 ![Pizza Agent dashboard; row 5 shows an 88% pass rate, and calories and faithfulness failures](../screenshots/02-dashboard.png)
 
-In this capture **88%** of checks passed. `calories` failed when someone asked for "max 10 kcal per slice": QuickPizza could not satisfy it but still returned a pizza with **200 OK**, and the LLM presented it as a match. `faithfulness` failed too: the answer claimed the pizza respected the limit. Nothing in rows 1–3 shows these failures.
+In this capture **88%** of checks passed. `calories` failed when someone asked for "max 10 kcal per slice": QuickPizza could not satisfy it but still returned a pizza with **200 OK**. `faithfulness` failed too: the final answer did not name the pizza the API returned. (We cannot read what the LLM wrote instead: message content is not stored.) Nothing in rows 1–3 shows these failures.
 
 **Find the "wrong answer with status 200" traces:** Menu → **Explore** → **Tempo** → **TraceQL**:
 

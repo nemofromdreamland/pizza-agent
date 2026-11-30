@@ -34,7 +34,7 @@ This second `chat` call read **869** tokens and wrote **174**: the model re-read
 
 ![Pizza Agent dashboard; row 3 shows tokens per minute and tokens per LLM call](../screenshots/02-dashboard.png)
 
-- **Tokens per minute (input vs output)** — input (green) climbs far above output (yellow).
+- **Tokens per minute (input vs output)** — input (green) climbs far above output (yellow). Careful: each point is the sum of every process's token *total* seen in that minute. For one-shot `uv run pizza-agent` runs that is the tokens of the runs in that minute; for a long-running process like `generate_traffic.py` it is its running total, so the line only grows. It is not a true per-minute rate (see "Why `max_over_time`" in [Lesson 2](02-latency.md)).
 - **Tokens per LLM call** — ~796 input vs ~150 output on average.
 - **Cost** — a text panel: R$ 0 today, but the panels next to it are what you would pay.
 
