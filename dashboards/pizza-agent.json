@@ -145,8 +145,14 @@
           "unit": "short",
           "decimals": 0,
           "color": {
-            "mode": "fixed",
-            "fixedColor": "red"
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "red", "value": 1}
+            ]
           }
         },
         "overrides": []
@@ -573,7 +579,7 @@
       },
       "options": {
         "orientation": "horizontal",
-        "displayMode": "gradient",
+        "displayMode": "basic",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -614,8 +620,14 @@
           "unit": "short",
           "decimals": 0,
           "color": {
-            "mode": "fixed",
-            "fixedColor": "red"
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "red", "value": 1}
+            ]
           }
         },
         "overrides": []
