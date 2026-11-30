@@ -59,7 +59,7 @@ Because the automatic `chat` and `POST` spans start *while* our span is active, 
 
 ![Agent trace in Tempo: invoke_agent → chat → execute_tool → POST → QuickPizza → chat, with the chat span expanded](../screenshots/01-agent-trace.png)
 
-Read it top to bottom: the agent asked the LLM (`chat`, 1.08 s), the LLM asked for `recommend_pizza`, the tool called QuickPizza (`POST`, whose child lives in the *other* service), then a second `chat` turned the tool result into the final answer. The expanded `chat` span shows `gen_ai.operation.name=chat`, `gen_ai.provider.name=groq` and the token counts (used in [Lesson 4](04-cost.md)).
+Read it top to bottom: the agent asked the LLM (`chat`, 723 ms), the LLM asked for `recommend_pizza`, the tool called QuickPizza (`POST`, whose child lives in the *other* service), then a second `chat` turned the tool result into the final answer. The expanded `chat` span shows `gen_ai.operation.name=chat`, `gen_ai.provider.name=groq` and the token counts (used in [Lesson 4](04-cost.md)).
 
 > Prompts and answers are **not** stored in the spans: `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT` in `.env`. Message content can hold private data, so it is off by default.
 

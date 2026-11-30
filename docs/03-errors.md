@@ -24,7 +24,7 @@ if record.error is not None:
 
 **429 retries** — `_chat()` catches `openai.RateLimitError`, counts it in `pizza_agent.llm.rate_limited`, waits (honoring Groq's `retry-after` header, else 1 s, 2 s, 4 s) and tries again. The OpenAI client is built with `max_retries=0`, so the SDK does not retry silently: every attempt is its own `chat` span, and the failed ones are red in the trace.
 
-**Starting counters at 0** — the agent calls `.add(0, ...)` for every tool × outcome when it starts. Prometheus' `increase()` needs a "before" value; a series first seen at 3 would count as +0 and the first errors would vanish from the dashboard.
+**Starting counters at 0** — the agent calls `.add(0, ...)` for every tool × outcome when it starts. This makes every series visible in the dashboard (as 0) even before the first error happens.
 
 ## Where to see it in Grafana
 
@@ -32,14 +32,14 @@ if record.error is not None:
 
 ![Pizza Agent dashboard; row 2 shows tool errors per tool, LLM 429s and tool error rate](../screenshots/02-dashboard.png)
 
-In this capture: 12 `recommend_pizza` errors (the "invalid token" scenario: QuickPizza answers `401`), one `429` from a burst, and a 35% tool error rate. The error rate query:
+In this capture every tool call succeeded: 0 tool errors, 0 `429`s and a 0% tool error rate. To see this row light up, run the agent with a wrong `QUICKPIZZA_TOKEN` (QuickPizza answers `401`). The error rate query:
 
 ```promql
-sum(increase(pizza_agent_tool_calls_total{outcome="error"}[$__range]))
-  / sum(increase(pizza_agent_tool_calls_total[$__range]))
+sum(max_over_time(pizza_agent_tool_calls_total{outcome="error"}[$__range]))
+  / sum(max_over_time(pizza_agent_tool_calls_total[$__range]))
 ```
 
-`$__range` is a Grafana variable: "the time range selected at the top of the dashboard".
+`$__range` is a Grafana variable: "the time range selected at the top of the dashboard". `max_over_time` instead of `increase` is explained in [Lesson 2](02-latency.md).
 
 **Find the failing traces:** Menu → **Explore** → **Tempo** → **TraceQL**:
 

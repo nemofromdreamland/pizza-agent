@@ -42,9 +42,9 @@ A detail that matters: the model sometimes writes names with special characters 
 
 **Dashboard:** Menu (☰) → **Dashboards** → **Pizza Agent — observability** → row **5 · Quality**.
 
-![Pizza Agent dashboard; row 5 shows a 61% pass rate, and calories, toppings and faithfulness failures](../screenshots/02-dashboard.png)
+![Pizza Agent dashboard; row 5 shows an 88% pass rate, and calories and faithfulness failures](../screenshots/02-dashboard.png)
 
-In this capture only **61%** of checks passed. `calories` failed when someone asked for "max 10 kcal per slice": QuickPizza could not satisfy it but still returned a pizza with **200 OK**, and the LLM presented it as a match. `faithfulness` failed 5 times. Nothing in rows 1–3 shows these failures.
+In this capture **88%** of checks passed. `calories` failed when someone asked for "max 10 kcal per slice": QuickPizza could not satisfy it but still returned a pizza with **200 OK**, and the LLM presented it as a match. `faithfulness` failed too: the answer claimed the pizza respected the limit. Nothing in rows 1–3 shows these failures.
 
 **Find the "wrong answer with status 200" traces:** Menu → **Explore** → **Tempo** → **TraceQL**:
 

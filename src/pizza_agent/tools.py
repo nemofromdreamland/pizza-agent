@@ -41,13 +41,23 @@ def _function(name: str, description: str, properties: dict, required: list[str]
     }
 
 
+def _nullable(properties: dict) -> dict:
+    """Also accept JSON `null` for each optional property.
+
+    Some models (e.g. gpt-oss on Groq) send `null` for every optional field they
+    do not use, and Groq validates tool calls against this schema *before* we see
+    them (HTTP 400). QuickPizzaClient drops the `None` values afterwards.
+    """
+    return {k: {**v, "type": [v["type"], "null"]} for k, v in properties.items()}
+
+
 TOOL_SCHEMAS: list[dict] = [
     _function(
         "recommend_pizza",
         "Get a pizza recommendation from QuickPizza. All restrictions are optional; "
         "only send the ones the user asked for. Returns the pizza (id, name, dough, "
         "ingredients, tool), calories per slice and a vegetarian flag.",
-        {
+        _nullable({
             "maxCaloriesPerSlice": {"type": "integer", "minimum": 1, "description": "Maximum calories per slice."},
             "mustBeVegetarian": {"type": "boolean", "description": "Only vegetarian ingredients."},
             "excludedIngredients": {
@@ -63,7 +73,7 @@ TOOL_SCHEMAS: list[dict] = [
             "minNumberOfToppings": {"type": "integer", "minimum": 1, "description": "Minimum number of toppings."},
             "maxNumberOfToppings": {"type": "integer", "minimum": 1, "description": "Maximum number of toppings."},
             "customName": {"type": "string", "description": "Custom name for the pizza."},
-        },
+        }),
     ),
     _function(
         "rate_pizza",

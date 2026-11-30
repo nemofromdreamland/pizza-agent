@@ -56,6 +56,18 @@ def test_run_recommend_pizza_with_empty_arguments(client):
 
 
 @respx.mock
+def test_recommend_pizza_accepts_null_optional_fields(client):
+    # gpt-oss on Groq sends null for unused fields; Groq rejects the call (400)
+    # unless the schema allows null, and QuickPizza must not receive the nulls.
+    props = TOOL_SCHEMAS[0]["function"]["parameters"]["properties"]
+    assert all("null" in p["type"] for p in props.values())
+
+    route = respx.post(f"{BASE}/api/pizza").mock(return_value=httpx.Response(200, json=PIZZA))
+    run_tool(client, "recommend_pizza", '{"mustBeVegetarian": null, "maxCaloriesPerSlice": 700, "customName": null}')
+    assert json.loads(route.calls[0].request.content) == {"maxCaloriesPerSlice": 700}
+
+
+@respx.mock
 def test_run_rate_pizza(client):
     route = respx.post(f"{BASE}/api/ratings").mock(
         return_value=httpx.Response(201, json={"id": 1, "stars": 5, "pizza_id": 8})
